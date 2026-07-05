@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Moaz Ahmed — Cybersecurity Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0d1117;
+    --bg-panel: #131a23;
+    --bg-panel-2: #161f2b;
+    --line: #26313f;
+    --amber: #ffb454;
+    --cyan: #5ad3d1;
+    --text: #e7edf3;
+    --text-dim: #8b98a8;
+    --text-faint: #566072;
+    --danger: #ff6b6b;
+    --ok: #6bcf9e;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Space Grotesk', sans-serif;
+    line-height:1.5;
+    overflow-x:hidden;
+  }
+  .mono{font-family:'JetBrains Mono', monospace;}
+  ::selection{background:var(--amber); color:#0d1117;}
+
+  /* scanline texture */
+  body::before{
+    content:'';
+    position:fixed; inset:0;
+    background-image: repeating-linear-gradient(0deg, rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 1px, transparent 1px, transparent 3px);
+    pointer-events:none;
+    z-index:1000;
+  }
+
+  /* ambient glow */
+  .hero-glow{
+    position:absolute;
+    top:-120px; right:-160px;
+    width:420px; height:420px;
+    background:radial-gradient(circle, rgba(90,211,209,0.12) 0%, rgba(90,211,209,0) 70%);
+    pointer-events:none;
+    animation: driftGlow 12s ease-in-out infinite alternate;
+  }
+  .hero-glow-2{
+    position:absolute;
+    top:40px; left:-140px;
+    width:300px; height:300px;
+    background:radial-gradient(circle, rgba(255,180,84,0.10) 0%, rgba(255,180,84,0) 70%);
+    pointer-events:none;
+    animation: driftGlow 14s ease-in-out infinite alternate-reverse;
+  }
+  @keyframes driftGlow{
+    0%{ transform:translate(0,0) scale(1); }
+    100%{ transform:translate(-30px, 20px) scale(1.12); }
+  }
+
+  /* floating particles */
+  .particle{
+    position:fixed;
+    width:4px; height:4px;
+    background:var(--cyan);
+    border-radius:50%;
+    pointer-events:none;
+    z-index:998;
+    opacity:0;
+    animation: particleFloat linear infinite;
+  }
+  @keyframes particleFloat{
+    0%{ transform:translateY(100vh) scale(0); opacity:0; }
+    10%{ opacity:0.6; }
+    90%{ opacity:0.6; }
+    100%{ transform:translateY(-10vh) scale(1); opacity:0; }
+  }
+
+  /* scroll reveal */
+  .reveal{
+    opacity:0;
+    transform:translateY(30px);
+    transition:opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .reveal.in-view{
+    opacity:1;
+    transform:translateY(0);
+  }
+  .reveal-scale{
+    opacity:0;
+    transform:scale(0.92);
+    transition:opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .reveal-scale.in-view{
+    opacity:1;
+    transform:scale(1);
+  }
+  .reveal-left{
+    opacity:0;
+    transform:translateX(-30px);
+    transition:opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .reveal-left.in-view{
+    opacity:1;
+    transform:translateX(0);
+  }
+
+  .wrap{max-width:960px; margin:0 auto; padding:0 28px;}
+
+  /* ===== HEADER / HERO ===== */
+  header{
+    border-bottom:1px solid var(--line);
+    padding:64px 0 40px;
+    position:relative;
+    overflow:hidden;
+  }
+
+  /* typing effect for name */
+  .typing-wrapper{
+    display:inline-block;
+    position:relative;
+  }
+  .typing-wrapper::after{
+    content:'|';
+    position:absolute;
+    right:-8px;
+    color:var(--cyan);
+    font-weight:300;
+    animation: typingBlink 1s step-end infinite;
+  }
+  @keyframes typingBlink{
+    0%,100%{ opacity:1; }
+    50%{ opacity:0; }
+  }
+
+  h1{
+    font-size:clamp(38px, 6vw, 60px);
+    font-weight:700;
+    letter-spacing:-0.02em;
+    margin-top:26px;
+    line-height:1.05;
+    opacity:0;
+    animation: fadeSlideUp 0.7s ease forwards;
+    animation-delay:1.5s;
+  }
+  h1 .highlight{
+    background:linear-gradient(135deg, var(--amber), var(--cyan));
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+    background-clip:text;
+  }
+  .role-line{
+    margin-top:14px;
+    display:flex; flex-wrap:wrap; gap:10px;
+    font-size:14px;
+    opacity:0;
+    animation: fadeSlideUp 0.7s ease forwards;
+    animation-delay:1.75s;
+  }
+  @keyframes fadeSlideUp{
+    from{ opacity:0; transform:translateY(14px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+  .role-pill{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    padding:5px 12px;
+    border:1px solid var(--line);
+    border-radius:20px;
+    color:var(--cyan);
+    background:rgba(90,211,209,0.06);
+    transition:transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
+    cursor:default;
+  }
+  .role-pill:hover{
+    transform:translateY(-3px) scale(1.05);
+    border-color:var(--cyan);
+    background:rgba(90,211,209,0.14);
+    box-shadow:0 8px 24px -8px rgba(90,211,209,0.2);
+  }
+  .contact-row{
+    margin-top:26px;
+    display:flex; flex-wrap:wrap; gap:22px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:12.5px;
+    color:var(--text-dim);
+  }
+  .contact-row a{color:var(--text-dim); text-decoration:none; border-bottom:1px dotted var(--text-faint); position:relative;}
+  .contact-row a::after{
+    content:'';
+    position:absolute; bottom:-1px; left:0; width:0; height:1px;
+    background:var(--cyan);
+    transition:width 0.3s ease;
+  }
+  .contact-row a:hover::after{width:100%;}
+  .contact-row a:hover{color:var(--cyan); border-color:transparent;}
+  .contact-row span{color:var(--amber);}
+
+  /* ===== SECTION SHELL ===== */
+  section{padding:52px 0; border-bottom:1px solid var(--line);}
+  .sec-head{
+    display:flex; align-items:baseline; gap:14px;
+    margin-bottom:28px;
+  }
+  .sec-num{
+    font-family:'JetBrains Mono', monospace;
+    color:var(--text-faint); font-size:13px;
+  }
+  .sec-title{
+    font-size:13px;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    color:var(--amber);
+    font-family:'JetBrains Mono', monospace;
+    font-weight:600;
+  }
+  .sec-rule{flex:1; height:1px; background:var(--line); position:relative; overflow:hidden;}
+  .sec-rule::after{
+    content:'';
+    position:absolute; top:0; left:-100%; width:100%; height:100%;
+    background:linear-gradient(90deg, var(--amber), var(--cyan), transparent);
+    animation: shimmer 3s ease-in-out infinite;
+  }
+  @keyframes shimmer{
+    0%{ left:-100%; }
+    100%{ left:200%; }
+  }
+
+  /* summary */
+  .summary p{
+    font-size:16px; color:var(--text-dim); max-width:680px;
+  }
+  .summary strong{color:var(--text); font-weight:600;}
+
+  /* ===== EXPERIENCE ===== */
+  .job{
+    display:grid;
+    grid-template-columns:150px 1fr;
+    gap:24px;
+    padding:22px 14px;
+    margin:0 -14px;
+    border-top:1px solid var(--line);
+    border-radius:8px;
+    transition:background 0.3s ease, transform 0.3s ease, border-color 0.3s ease;
+    position:relative;
+    overflow:hidden;
+  }
+  .job::before{
+    content:'';
+    position:absolute; top:0; left:0; width:0; height:100%;
+    background:linear-gradient(90deg, rgba(90,211,209,0.04), transparent);
+    transition:width 0.5s ease;
+    pointer-events:none;
+  }
+  .job:hover::before{width:100%;}
+  .job:hover{
+    background:rgba(255,255,255,0.02);
+    transform:translateX(6px);
+    border-color:rgba(90,211,209,0.15);
+  }
+  .job:first-of-type{border-top:none; padding-top:0;}
+  .job-date{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px; color:var(--text-faint);
+    padding-top:3px;
+  }
+  .job-date .current{color:var(--ok); position:relative;}
+  .job-date .current::before{
+    content:'';
+    display:inline-block; width:6px; height:6px;
+    background:var(--ok); border-radius:50%;
+    margin-right:4px;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse{
+    0%,100%{ opacity:1; transform:scale(1); }
+    50%{ opacity:0.5; transform:scale(1.3); }
+  }
+  .job-role{font-size:18px; font-weight:600;}
+  .job-org{font-size:13px; color:var(--cyan); margin-top:2px; font-family:'JetBrains Mono', monospace;}
+  .job ul{
+    margin-top:12px; padding-left:18px; color:var(--text-dim); font-size:14.5px;
+  }
+  .job ul li{margin-bottom:6px; transition:transform 0.2s ease;}
+  .job ul li::marker{color:var(--amber);}
+  .job:hover ul li{transform:translateX(2px);}
+  .status-note{
+    display:inline-block;
+    margin-top:10px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    color:var(--text-faint);
+    border-left:2px solid var(--line);
+    padding-left:8px;
+  }
+
+  /* ===== FEATURE PROJECT ===== */
+  .project-card{
+    background:var(--bg-panel);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:28px;
+    position:relative;
+    overflow:hidden;
+    transition:transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.4s ease, border-color 0.4s ease;
+  }
+  .project-card:hover{
+    transform:translateY(-6px) scale(1.01);
+    border-color:rgba(90,211,209,0.35);
+    box-shadow:0 24px 48px -20px rgba(90,211,209,0.3);
+  }
+  .project-card::before{
+    content:'';
+    position:absolute; top:0; left:0; right:0; height:2px;
+    background:linear-gradient(90deg, var(--amber), var(--cyan));
+    transform:scaleX(0);
+    transform-origin:left;
+    transition:transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .project-card:hover::before{transform:scaleX(1);}
+  .project-card::after{
+    content:'';
+    position:absolute; inset:0;
+    border-radius:10px;
+    background:linear-gradient(135deg, rgba(90,211,209,0.03), transparent 50%);
+    opacity:0;
+    transition:opacity 0.4s ease;
+    pointer-events:none;
+  }
+  .project-card:hover::after{opacity:1;}
+  .project-tag{
+    font-family:'JetBrains Mono', monospace; font-size:11px;
+    color:var(--amber); letter-spacing:1px; text-transform:uppercase;
+  }
+  .project-title{font-size:22px; font-weight:600; margin-top:8px;}
+  .project-desc{color:var(--text-dim); margin-top:10px; font-size:14.5px; max-width:640px;}
+  .stack-row{
+    margin-top:18px; display:flex; flex-wrap:wrap; gap:8px;
+  }
+  .chip{
+    font-family:'JetBrains Mono', monospace; font-size:11px;
+    padding:4px 10px; border-radius:5px;
+    background:var(--bg-panel-2); border:1px solid var(--line);
+    color:var(--text-dim);
+    transition:transform 0.2s ease, color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+  }
+  .chip:hover{
+    transform:translateY(-2px);
+    color:var(--amber);
+    border-color:var(--amber);
+    background:rgba(255,180,84,0.06);
+  }
+
+  /* ===== EDUCATION ===== */
+  .edu-item{
+    padding:16px 0;
+    border-top:1px solid var(--line);
+    transition:transform 0.3s ease, padding-left 0.3s ease;
+    border-radius:6px;
+  }
+  .edu-item:first-child{border-top:none; padding-top:0;}
+  .edu-item:hover{
+    transform:translateX(8px);
+    padding-left:12px;
+    background:rgba(255,255,255,0.01);
+  }
+  .edu-item .job-role{font-size:16px;}
+
+  /* ===== CERTS ===== */
+  .cert-groups{display:flex; flex-direction:column; gap:28px;}
+  .cert-group-label{
+    font-family:'JetBrains Mono', monospace; font-size:12px;
+    display:flex; align-items:center; gap:8px; margin-bottom:14px;
+  }
+  .status-chip{
+    font-size:10px; padding:2px 8px; border-radius:4px;
+    font-weight:600; letter-spacing:0.5px;
+  }
+  .status-chip.done{background:rgba(107,207,158,0.12); color:var(--ok); border:1px solid rgba(107,207,158,0.3);}
+  .status-chip.progress{background:rgba(255,180,84,0.12); color:var(--amber); border:1px solid rgba(255,180,84,0.3);}
+  .cert-grid{
+    display:grid; grid-template-columns:repeat(auto-fill, minmax(260px,1fr));
+    gap:10px;
+  }
+  .cert-item{
+    padding:12px 14px;
+    background:var(--bg-panel);
+    border:1px solid var(--line);
+    border-radius:7px;
+    font-size:13px;
+    transition:transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+    position:relative;
+    overflow:hidden;
+  }
+  .cert-item::before{
+    content:'✓';
+    position:absolute; right:-20px; top:-10px;
+    font-size:40px; color:rgba(107,207,158,0.06);
+    font-weight:700;
+    transition:transform 0.3s ease;
+  }
+  .cert-item:hover{
+    transform:translateY(-4px) scale(1.02);
+    border-color:var(--ok);
+    box-shadow:0 12px 28px -14px rgba(107,207,158,0.2);
+  }
+  .cert-item:hover::before{transform:rotate(10deg);}
+  .cert-item .cname{color:var(--text); font-weight:500;}
+  .cert-item .cissuer{color:var(--text-faint); font-size:11.5px; font-family:'JetBrains Mono', monospace; margin-top:2px;}
+
+  /* ===== SKILLS ===== */
+  .skill-cols{display:grid; grid-template-columns:1fr 1fr 1fr; gap:28px;}
+  .skill-col-title{
+    font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--cyan);
+    letter-spacing:1px; text-transform:uppercase; margin-bottom:12px;
+  }
+  .skill-tags{display:flex; flex-wrap:wrap; gap:7px;}
+  .skill-tag{
+    font-size:12.5px; padding:5px 10px; border-radius:5px;
+    background:var(--bg-panel); border:1px solid var(--line); color:var(--text-dim);
+    transition:transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+  }
+  .skill-tag:hover{
+    transform:translateY(-3px) scale(1.06);
+    color:var(--cyan);
+    border-color:var(--cyan);
+    box-shadow:0 8px 20px -10px rgba(90,211,209,0.25);
+  }
+
+  /* counter animation */
+  .counter{
+    transition:all 0.5s ease;
+  }
+
+  footer{
+    padding:36px 0 60px;
+    text-align:center;
+    font-family:'JetBrains Mono', monospace;
+    font-size:11.5px; color:var(--text-faint);
+  }
+  footer a{
+    color:var(--text-faint);
+    text-decoration:none;
+    transition:color 0.3s ease;
+  }
+  footer a:hover{color:var(--cyan);}
+
+  /* back to top */
+  .back-to-top{
+    position:fixed;
+    bottom:24px; right:24px;
+    width:40px; height:40px;
+    border-radius:50%;
+    background:var(--bg-panel);
+    border:1px solid var(--line);
+    color:var(--text-dim);
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    opacity:0;
+    transform:translateY(20px);
+    transition:opacity 0.4s ease, transform 0.4s ease, background 0.3s ease, border-color 0.3s ease;
+    z-index:100;
+    pointer-events:none;
+  }
+  .back-to-top.visible{
+    opacity:1;
+    transform:translateY(0);
+    pointer-events:auto;
+  }
+  .back-to-top:hover{
+    background:var(--bg-panel-2);
+    border-color:var(--cyan);
+    color:var(--cyan);
+  }
+
+  /* noise overlay removed for cleanliness */
+
+  @media (max-width:640px){
+    .job{grid-template-columns:1fr; gap:6px;}
+    .skill-cols{grid-template-columns:1fr;}
+    h1{font-size:34px;}
+    .back-to-top{display:none;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .particle{display:none;}
+    .reveal, .reveal-scale, .reveal-left{opacity:1; transform:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="hero-glow"></div>
+    <div class="hero-glow-2"></div>
+
+    <h1><span class="typing-wrapper">Moaz Ahmed</span></h1>
+    <div class="role-line">
+      <span class="role-pill">Cybersecurity Engineer</span>
+      <span class="role-pill">Penetration Testing</span>
+      <span class="role-pill">Network Security</span>
+      <span class="role-pill">Security-Minded Builder</span>
+      <span class="role-pill">CS @ El Shorouk Academy</span>
+    </div>
+
+    <div class="contact-row">
+      <span><span>◆</span> Cairo, Egypt</span>
+      <a href="mailto:cybereng.moaz.ahmed@gmail.com"><span>◆</span> cybereng.moaz.ahmed@gmail.com</a>
+      <a href="tel:01028960555"><span>◆</span> 01028960555</a>
+    </div>
+  </header>
+
+  <section class="summary reveal">
+    <div class="sec-head">
+      <span class="sec-num mono">01</span>
+      <span class="sec-title">Summary</span>
+      <div class="sec-rule"></div>
+    </div>
+    <p>
+      <strong>Cybersecurity Engineer</strong> with hands-on experience in penetration testing, vulnerability assessment, and network security. Background includes security operations, incident response support, and authorized bug bounty work identifying real vulnerabilities in web applications. Actively building applied security and engineering projects — including an AI-driven outbound calling system and custom vulnerability scanning tooling — to pair offensive security skills with real-world execution. Currently completing a <strong>B.Sc. in Computer Science</strong> at El Shorouk Academy.
+    </p>
+  </section>
+
+  <section class="reveal">
+    <div class="sec-head">
+      <span class="sec-num mono">02</span>
+      <span class="sec-title">Experience</span>
+      <div class="sec-rule"></div>
+    </div>
+
+    <div class="job reveal-left">
+      <div class="job-date">2025 — 2026</div>
+      <div>
+        <div class="job-role">IT Manager</div>
+        <div class="job-org">Radiance Medical Center · Cairo</div>
+        <ul>
+          <li>Managed IT infrastructure across 4 branches, ensuring system availability and security</li>
+          <li>Implemented and maintained network security controls, firewalls, and endpoint protection</li>
+          <li>Oversaw incident response, vulnerability assessments, and patch management cycles</li>
+          <li>Developed IT policies and ensured compliance with relevant standards</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="job reveal-left">
+      <div class="job-date">2024 — <span class="current">Present</span></div>
+      <div>
+        <div class="job-role">IT</div>
+        <div class="job-org">ICONFIT · Cairo</div>
+        <ul>
+          <li>Managed member data and CRM records across the IconFit admin system</li>
+          <li>Ran outbound lead engagement and personalized member consultations</li>
+          <li>Built data pipelines to enrich and cross-reference member databases for renewal tracking</li>
+          <li>Designed and prototyped an AI-assisted outbound calling system to support lead follow-up</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="job reveal-left">
+      <div class="job-date">2023 — 2024</div>
+      <div>
+        <div class="job-role">IT</div>
+        <div class="job-org">5D · Cairo</div>
+        <ul>
+          <li>Achieved membership enrollment targets through consultative, data-driven sales approach</li>
+          <li>Maintained detailed CRM records and followed up systematically with prospects</li>
+          <li>Supported administrative operations and contributed to branch process improvement</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="job reveal-left">
+      <div class="job-date">Jan 2022 — 2023</div>
+      <div>
+        <div class="job-role">IT & Associate</div>
+        <div class="job-org">HIT Egypt, Shorouk · Cairo</div>
+        <ul>
+          <li>Managed front desk operations, appointment scheduling, and client relations</li>
+          <li>Handled administrative operations including document management and correspondence</li>
+          <li>Contributed to sales efforts through client engagement and membership promotions</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="job reveal-left">
+      <div class="job-date">Mar — Sep 2024</div>
+      <div>
+        <div class="job-role">Cyber Security Engineer</div>
+        <div class="job-org">NTI / Huawei HCIA-Security · Cairo</div>
+        <ul>
+          <li>Delivered penetration testing, security assessments, and consulting engagements for clients</li>
+          <li>Performed web application and network security evaluations for diverse clients</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="job reveal-left">
+      <div class="job-date">Jul — Sep 2023</div>
+      <div>
+        <div class="job-role">Cyber Security Engineer</div>
+        <div class="job-org">CyberTalents · Cairo</div>
+        <ul>
+          <li>Assisted in monitoring security alerts and incidents to identify potential threats</li>
+          <li>Participated in vulnerability scanning and assessment activities</li>
+          <li>Contributed to incident response efforts, including documentation and root-cause analysis</li>
+          <li>Helped promote cybersecurity awareness through employee training campaigns</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="job reveal-left">
+      <div class="job-date">Jun — Aug 2023</div>
+      <div>
+        <div class="job-role">Android Developer — 120h Program</div>
+        <div class="job-org">Information Technology Institute (ITI) · Cairo</div>
+        <ul>
+          <li>Developed Android applications using Java/Kotlin in Android Studio</li>
+          <li>Designed responsive UIs with XML layouts and implemented local data storage solutions</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="job reveal-left">
+      <div class="job-date">Jan — Mar 2023</div>
+      <div>
+        <div class="job-role">Cyber Security Trainee — 120h Program</div>
+        <div class="job-org">Information Technology Institute (ITI) · Cairo</div>
+        <ul>
+          <li>Covered network security, OS hardening, web security, encryption, and cyber threat analysis</li>
+          <li>Practiced ethical hacking and penetration testing fundamentals in a lab environment</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <div class="sec-head">
+      <span class="sec-num mono">03</span>
+      <span class="sec-title">Featured Projects</span>
+      <div class="sec-rule"></div>
+    </div>
+    <div class="project-card reveal-scale">
+      <div class="project-tag">Applied AI · Voice Systems</div>
+      <div class="project-title">AI-Powered Automated Outbound Calling System</div>
+      <p class="project-desc">
+        Designed and built an end-to-end voice pipeline for gym lead outreach — integrating GSM modem-based calling, speech-to-text, an LLM-driven sales persona, and text-to-speech into a single automated dialing system, with a live web dashboard for call monitoring and CRM logging.
+      </p>
+      <div class="stack-row">
+        <span class="chip">Python</span>
+        <span class="chip">Whisper STT</span>
+        <span class="chip">LLM Integration</span>
+        <span class="chip">Edge-TTS</span>
+        <span class="chip">Flask</span>
+        <span class="chip">AT Command / Modem Control</span>
+        <span class="chip">CRM Integration</span>
+      </div>
+    </div>
+
+    <div class="project-card reveal-scale" style="margin-top:20px;">
+      <div class="project-tag">Web Platform · Healthcare</div>
+      <div class="project-title">Radiance Medical Center — Clinic Website & Management Platform</div>
+      <p class="project-desc">
+        Full redesign and build of a clinic website with a glassmorphism visual identity, paired with a graduation-project management system (patient records, appointments) built on Node.js, Express, MongoDB, and React.
+      </p>
+      <div class="stack-row">
+        <span class="chip">React</span>
+        <span class="chip">Node.js</span>
+        <span class="chip">Express</span>
+        <span class="chip">MongoDB</span>
+      </div>
+    </div>
+
+    <div class="project-card reveal-scale" style="margin-top:20px;">
+      <div class="project-tag">Computer Vision · Fitness</div>
+      <div class="project-title">Kabtan AI — Real-Time Exercise Coaching App</div>
+      <p class="project-desc">
+        Built a Flask + MediaPipe application that analyzes body pose in real time to coach users through ~33 exercises, with live rep counting, form feedback, and cross-platform audio guidance.
+      </p>
+      <div class="stack-row">
+        <span class="chip">Python</span>
+        <span class="chip">Flask</span>
+        <span class="chip">MediaPipe</span>
+        <span class="chip">Computer Vision</span>
+      </div>
+    </div>
+
+    <div class="project-card reveal-scale" style="margin-top:20px;">
+      <div class="project-tag">Security Tooling</div>
+      <div class="project-title">AI-Assisted Web Vulnerability Scanner</div>
+      <p class="project-desc">
+        Iteratively developed a web vulnerability scanner integrating AI-powered page analysis to support authorized bug bounty testing, run from a Kali Linux environment.
+      </p>
+      <div class="stack-row">
+        <span class="chip">Python</span>
+        <span class="chip">Kali Linux</span>
+        <span class="chip">Anthropic API</span>
+        <span class="chip">Web Security</span>
+      </div>
+    </div>
+
+    <div class="project-card reveal-scale" style="margin-top:20px;">
+      <div class="project-tag">Bug Bounty · Vulnerability Research</div>
+      <div class="project-title">Authorized Bug Bounty Hunting</div>
+      <p class="project-desc">
+        Conducted vulnerability research and testing on in-scope targets through authorized bug bounty programs (HackerOne), identifying and reporting real security issues across multiple websites and web applications.
+      </p>
+      <div class="stack-row">
+        <span class="chip">HackerOne</span>
+        <span class="chip">Web App Security</span>
+        <span class="chip">Vulnerability Research</span>
+      </div>
+    </div>
+
+    <div class="project-card reveal-scale" style="margin-top:20px;">
+      <div class="project-tag">Data Engineering · Dashboards</div>
+      <div class="project-title">ICONFIT Membership Renewal & Data Enrichment System</div>
+      <p class="project-desc">
+        Built a data pipeline that parses HTML call-center exports and member databases, cross-references records, and generates a browser-based renewal tracking dashboard alongside enriched, formatted reporting outputs.
+      </p>
+      <div class="stack-row">
+        <span class="chip">Python</span>
+        <span class="chip">HTML/JS</span>
+        <span class="chip">Data Pipelines</span>
+        <span class="chip">Excel Automation</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <div class="sec-head">
+      <span class="sec-num mono">04</span>
+      <span class="sec-title">Education</span>
+      <div class="sec-rule"></div>
+    </div>
+    <div class="edu-item reveal-left">
+      <div class="job-role">B.Sc. Computer Science</div>
+      <div class="job-org">El Shorouk Academy · Cairo · 2022 — 2026</div>
+    </div>
+    <div class="edu-item reveal-left">
+      <div class="job-role">Secondary Education</div>
+      <div class="job-org">Al Mostakbal 9 Experimental Language School</div>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <div class="sec-head">
+      <span class="sec-num mono">05</span>
+      <span class="sec-title">Certifications & Training</span>
+      <div class="sec-rule"></div>
+    </div>
+
+    <div class="cert-groups">
+      <div>
+        <div class="cert-group-label"><span class="status-chip done">COMPLETED</span></div>
+        <div class="cert-grid">
+          <div class="cert-item"><div class="cname">ITI Cyber Security (120 hrs)</div><div class="cissuer">Information Technology Institute</div></div>
+          <div class="cert-item"><div class="cname">Ethical Hacking</div><div class="cissuer">ITI</div></div>
+          <div class="cert-item"><div class="cname">Python Programming</div><div class="cissuer">ITI</div></div>
+          <div class="cert-item"><div class="cname">Computer Network Fundamentals</div><div class="cissuer">ITI</div></div>
+          <div class="cert-item"><div class="cname">Network Security</div><div class="cissuer">ITI</div></div>
+          <div class="cert-item"><div class="cname">NDG Linux Unhatched</div><div class="cissuer">Cisco</div></div>
+          <div class="cert-item"><div class="cname">IT Essentials</div><div class="cissuer">Cisco</div></div>
+          <div class="cert-item"><div class="cname">Cybersecurity Essentials</div><div class="cissuer">Cisco</div></div>
+          <div class="cert-item"><div class="cname">IBM Cybersecurity Analyst Professional Certificate</div><div class="cissuer">IBM</div></div>
+          <div class="cert-item"><div class="cname">Intro to Cybersecurity Tools & Cyber Attacks</div><div class="cissuer">IBM</div></div>
+          <div class="cert-item"><div class="cname">Cybersecurity Roles, Processes & OS Security</div><div class="cissuer">IBM</div></div>
+          <div class="cert-item"><div class="cname">Network Security & Database Vulnerabilities</div><div class="cissuer">IBM</div></div>
+          <div class="cert-item"><div class="cname">Penetration Testing, Incident Response & Forensics</div><div class="cissuer">IBM</div></div>
+          <div class="cert-item"><div class="cname">Cyber Threat Intelligence</div><div class="cissuer">IBM</div></div>
+          <div class="cert-item"><div class="cname">Cybersecurity Capstone: Breach Response</div><div class="cissuer">IBM</div></div>
+          <div class="cert-item"><div class="cname">IT Security: Defense Against the Digital Dark Arts</div><div class="cissuer">Google</div></div>
+          <div class="cert-item"><div class="cname">Palo Alto Networks Cybersecurity Foundation</div><div class="cissuer">Palo Alto Networks</div></div>
+          <div class="cert-item"><div class="cname">OSCP — Offensive Security Certified Professional</div><div class="cissuer">OffSec</div></div>
+          <div class="cert-item"><div class="cname">CCNP-S — Network Professional Security</div><div class="cissuer">Cisco</div></div>
+          <div class="cert-item"><div class="cname">eJPT — Junior Penetration Tester</div><div class="cissuer">INE Security</div></div>
+          <div class="cert-item"><div class="cname">Ethical Hacking Essentials (EHE)</div><div class="cissuer">EC-Council</div></div>
+          <div class="cert-item"><div class="cname">Network Defense Essentials (NDE)</div><div class="cissuer">EC-Council</div></div>
+          <div class="cert-item"><div class="cname">NSE 4 FortiGate Security</div><div class="cissuer">Fortinet</div></div>
+          <div class="cert-item"><div class="cname">Certified in Cybersecurity (CC)</div><div class="cissuer">ISC2</div></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section style="border-bottom:none;" class="reveal">
+    <div class="sec-head">
+      <span class="sec-num mono">06</span>
+      <span class="sec-title">Technical Skills</span>
+      <div class="sec-rule"></div>
+    </div>
+    <div class="skill-cols">
+      <div>
+        <div class="skill-col-title">Security & Testing</div>
+        <div class="skill-tags">
+          <span class="skill-tag">Penetration Testing</span>
+          <span class="skill-tag">Vulnerability Assessment</span>
+          <span class="skill-tag">Threat Detection</span>
+          <span class="skill-tag">Incident Response</span>
+          <span class="skill-tag">Ethical Hacking</span>
+          <span class="skill-tag">Malware Analysis</span>
+        </div>
+      </div>
+      <div>
+        <div class="skill-col-title">Networking & Infra</div>
+        <div class="skill-tags">
+          <span class="skill-tag">Network Security</span>
+          <span class="skill-tag">Firewalls / IPS-IDS</span>
+          <span class="skill-tag">VPN Technologies</span>
+          <span class="skill-tag">Secure Routing & Switching</span>
+          <span class="skill-tag">Endpoint Security</span>
+        </div>
+      </div>
+      <div>
+        <div class="skill-col-title">Tools & Development</div>
+        <div class="skill-tags">
+          <span class="skill-tag">Kali Linux</span>
+          <span class="skill-tag">Python</span>
+          <span class="skill-tag">C# / OOP</span>
+          <span class="skill-tag">Android Studio</span>
+          <span class="skill-tag">SIEM</span>
+          <span class="skill-tag">Front-End Dev</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Built by <a href="#">Moaz Ahmed</a> · Cairo, Egypt · Last updated July 2026
+  </footer>
+</div>
+
+<button class="back-to-top" id="backToTop" aria-label="Back to top">↑</button>
+
+<script>
+  // floating particles
+  (function createParticles(){
+    const count = window.innerWidth < 640 ? 15 : 30;
+    for(let i=0; i<count; i++){
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.style.left = Math.random() * 100 + '%';
+      p.style.width = p.style.height = (Math.random() * 3 + 2) + 'px';
+      p.style.animationDuration = (Math.random() * 15 + 10) + 's';
+      p.style.animationDelay = (Math.random() * 15) + 's';
+      p.style.background = ['var(--cyan)','var(--amber)','var(--ok)'][Math.floor(Math.random()*3)];
+      document.body.appendChild(p);
+    }
+  })();
+
+  // scroll reveal with stagger
+  const revealEls = document.querySelectorAll('.reveal, .reveal-scale, .reveal-left');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if(entry.isIntersecting){
+        const delay = entry.target.dataset.delay || 0;
+        setTimeout(() => {
+          entry.target.classList.add('in-view');
+        }, delay);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+  revealEls.forEach((el, i) => {
+    if(el.classList.contains('reveal-left')){
+      const parent = el.closest('section');
+      if(parent){
+        const siblings = Array.from(parent.querySelectorAll('.reveal-left'));
+        const idx = siblings.indexOf(el);
+        el.dataset.delay = idx * 80;
+      }
+    }
+    observer.observe(el);
+  });
+
+  // back to top button
+  const backBtn = document.getElementById('backToTop');
+  window.addEventListener('scroll', () => {
+    if(window.scrollY > 400){
+      backBtn.classList.add('visible');
+    } else {
+      backBtn.classList.remove('visible');
+    }
+  });
+  backBtn.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  // subtle parallax on hero glow via mouse
+  document.querySelector('header').addEventListener('mousemove', (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width - 0.5) * 10;
+    const y = ((e.clientY - rect.top) / rect.height - 0.5) * 10;
+    e.currentTarget.style.setProperty('--mouse-x', x + 'px');
+    e.currentTarget.style.setProperty('--mouse-y', y + 'px');
+  });
+</script>
+
+</body>
+</html>
